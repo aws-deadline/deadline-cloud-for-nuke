@@ -1,3 +1,7 @@
+## 0.18.22 (2026-12-04)
+
+### Bug Fixes
+* Fixed a `TypeError` that could happen when you submitted jobs with job attachments, or ran `deadline job download-output`, `download-input` or `deadline manifest`, if the service returned new fields in a queue's job attachment settings. This package now requires `deadline` >= 0.61.0, < 0.62, which includes the fix. (#391)
 ## 0.18.21 (2026-11-23)
 
 ### BREAKING CHANGES
