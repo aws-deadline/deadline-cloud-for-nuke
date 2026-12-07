@@ -1,3 +1,14 @@
+## 0.18.22 (2026-12-04)
+
+### Bug Fixes
+* Fixed a `TypeError` that could happen when you submitted jobs with job attachments, or ran `deadline job download-output`, `download-input` or `deadline manifest`, if the service returned new fields in a queue's job attachment settings. This package now requires `deadline` >= 0.61.0, < 0.62, which includes the fix. (#391)
+## 0.18.21 (2026-11-23)
+
+### BREAKING CHANGES
+* Python 3.9 is no longer supported because it has reached end of life. Use Python 3.10 or later. (#378)
+
+### Bug Fixes
+* Artists who can reach a farm only through a queue or fleet membership now see that farm in the submitter. Before, their farm list was empty. The minimum required `deadline` version is now 0.60.12. (#387)
 ## 0.18.20 (2026-09-25)
 
 ### Bug Fixes

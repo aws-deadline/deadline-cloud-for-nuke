@@ -2,8 +2,17 @@ name: "Nuke xa11y Integration Tests - macOS"
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to test (defaults to the selected workflow ref)
+        required: false
+        type: string
   workflow_call:
     inputs:
+      ref:
+        description: Git ref to test (for example, refs/tags/0.18.20)
+        required: false
+        type: string
       license_concurrency_group:
         description: Unique child group when called under the coordinator's shared license lock
         type: string
@@ -66,6 +75,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -181,7 +191,31 @@ jobs:
           ssmSessionId=$(grep -oE 'SessionId: [A-Za-z0-9._-]+' "$RUNNER_TEMP/ssm.log" | head -1 | awk '{print $2}' || true)
           echo "SSM_SESSION_ID=$ssmSessionId" >> "$GITHUB_ENV"
 
-          hatch run integ-xa11y:test
+          # Diagnostic A/B: identical source and runner; only the documented
+          # imminent-expiry notification setting differs between launches.
+          set +e
+          env -u FN_NUKE_DISABLE_TMPLIC_NOTIFY_DIALOG hatch run integ-xa11y:test \
+            test/nuke_submitter_ui/test_submitter_ui.py -k basic_workflow --maxfail=1 -s \
+            --basetemp "$RUNNER_TEMP/nuke-expiry-baseline" \
+            --junitxml "$RUNNER_TEMP/nuke-expiry-baseline.xml"
+          baseline_rc=$?
+          set -e
+          echo "Expiry diagnostic baseline exit code: $baseline_rc"
+          FN_NUKE_DISABLE_TMPLIC_NOTIFY_DIALOG=1 hatch run integ-xa11y:test \
+            test/nuke_submitter_ui/test_submitter_ui.py -k basic_workflow --maxfail=1 -s \
+            --basetemp "$RUNNER_TEMP/nuke-expiry-suppressed" \
+            --junitxml "$RUNNER_TEMP/nuke-expiry-suppressed.xml"
+
+      - name: Preserve expiry warning diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nuke-expiry-diagnostic-${{ github.run_id }}
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/nuke-expiry-*.xml
+            ${{ runner.temp }}/nuke-expiry-*/**/*.png
+            ${{ runner.temp }}/nuke-expiry-*/**/nuke*.log
 
       - name: Tear down
         if: always()
