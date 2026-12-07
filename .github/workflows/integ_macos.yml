@@ -63,6 +63,8 @@ jobs:
     env:
       FOUNDRY_LICENSE_PORT: "6101"
       foundry_LICENSE: "6101@127.0.0.1"
+      # Suppress the expiry notice that blocks unattended startup, not license checks.
+      FN_NUKE_DISABLE_TMPLIC_NOTIFY_DIALOG: "1"
       FN_NUKE_DISABLE_GPU_ACCELERATION: "1"
       INSTALLER_BUCKET: ${{ secrets.INSTALLER_BUCKET }}
       INSTALLER_BUCKET_EXPECTED_OWNER: ${{ secrets.INSTALLER_BUCKET_EXPECTED_OWNER }}
